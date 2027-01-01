@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 
 for (const [bpm, perBeat] of [[80, 4], [120, 4], [260, 4], [260, 8]] as const) {
   test(`rendered notes land within 2 ms for 10 minutes at ${bpm} BPM in 1/${perBeat * 4}`, async ({ page }) => {
+    // Rendering 10 minutes of audio is slow on CI machines.
+    test.setTimeout(120_000)
     await page.goto('/')
     const result = await page.evaluate(async ([bpm, perBeat]) => {
       const load = (path: string) => import(/* @vite-ignore */ path)
