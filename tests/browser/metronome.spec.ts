@@ -112,6 +112,7 @@ test('a plain metronome does not ask for longer practice', async ({ page }) => {
 for (const [width, height] of [[360, 640], [375, 667], [393, 852], [852, 393]] as const) {
   test(`every control is in reach at ${width} × ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
+    await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
     const problems = () => page.evaluate(() => {
       const main = document.querySelector('main')!
       const right = main.getBoundingClientRect().right - parseFloat(getComputedStyle(main).paddingRight)
