@@ -26,6 +26,8 @@ export interface Position {
   /** Null until the pattern starts. */
   note: (Note & { index: number; age: number }) | null
   ended: boolean
+  /** Every beat heard since the last call, so a slow frame loses none. */
+  beats: { tick: number; setup: Setup }[]
 }
 
 interface AudioSessionNavigator extends Navigator {
@@ -153,12 +155,14 @@ export class Player {
     if (!this.run) return null
     const { context } = this.run
     const now = context.currentTime - (context.outputLatency || 0)
+    const beats: Position['beats'] = []
     while (this.cues[0] && this.cues[0].time <= now) {
       const { event, time, setup } = this.cues.shift()!
       if (event.kind === 'end') this.ended = true
       else if (event.kind === 'hand') this.heardHand = { event, time }
       else {
         this.heardClick = { event, setup }
+        beats.push({ tick: event.tick, setup })
         if (event.tick < 0) this.heardHand = null
       }
     }
@@ -171,6 +175,7 @@ export class Player {
       beat: event.beat,
       note: hand && { index: hand.event.index, hand: hand.event.hand, level: hand.event.level, age: now - hand.time },
       ended: this.ended,
+      beats,
     }
   }
 

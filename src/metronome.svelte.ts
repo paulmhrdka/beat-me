@@ -75,7 +75,6 @@ export class Metronome {
   private frame = 0
   private saveTimer: ReturnType<typeof setTimeout> | undefined
   private practised = new Map<string, Practised>()
-  private lastTick: number | null = null
 
   constructor(data: Data) {
     this.settings = data.settings
@@ -231,7 +230,10 @@ export class Metronome {
 
   /** Turns what was played into questions. False when nothing was played for long enough. */
   private ask(session: string | null, complete: boolean): boolean {
-    const played = [...this.practised.values()].filter(({ seconds }) => seconds >= ASK_AFTER_SECONDS)
+    const played = [...this.practised.values()]
+      // Beat lengths add up to 59.999… at some tempos.
+      .map((practised) => ({ ...practised, seconds: Math.round(practised.seconds * 1000) / 1000 }))
+      .filter(({ seconds }) => seconds >= ASK_AFTER_SECONDS)
     this.practised.clear()
     this.questions = [
       ...this.questions,
@@ -251,13 +253,12 @@ export class Metronome {
 
   /** Adds one heard beat to the pattern being played. */
   private count(setup: Setup, tick: number): void {
-    if (tick === this.lastTick) return
-    this.lastTick = tick
     const { pattern, subdivision } = this.session?.blocks[setup.block] ?? { pattern: this.pattern, subdivision: this.settings.subdivision }
     if (tick < 0 || !pattern || this.preview) return
     const key = recordKey({ patternId: pattern.id, subdivision })
-    const seconds = (this.practised.get(key)?.seconds ?? 0) + setup.beatTicks * secondsPerTick(this.bpm)
-    this.practised.set(key, { pattern, subdivision, seconds, lastBpm: this.session || setup.trainer ? this.bpm : this.settings.bpm })
+    const bpm = bpmAt(barAt(tick, setup), setup)
+    const seconds = (this.practised.get(key)?.seconds ?? 0) + setup.beatTicks * secondsPerTick(bpm)
+    this.practised.set(key, { pattern, subdivision, seconds, lastBpm: this.session || setup.trainer ? bpm : this.settings.bpm })
   }
 
   private goToBlock(index: number): void {
@@ -288,6 +289,7 @@ export class Metronome {
     this.frame = requestAnimationFrame(this.follow)
     const position = this.player.position()
     if (!position) return
+    for (const beat of position.beats) this.count(beat.setup, beat.tick)
     if (position.ended) return this.player.stop('finished')
     const { setup, tick, note } = position
     // After a skip, the old block can still be heard until the next beat.
@@ -295,7 +297,6 @@ export class Metronome {
     this.countingIn = tick < 0
     this.beat = position.beat
     this.show(setup, tick)
-    this.count(setup, tick)
     const noteSeconds = secondsPerTick(this.bpm) * setup.noteTicks
     this.cueHidden = tick >= 0 && isSilent(this.bar, setup.gap) && !this.settings.cueInSilentBars
     this.noteIndex = this.cueHidden ? null : (note?.index ?? null)
@@ -325,7 +326,6 @@ export class Metronome {
     this.noteIndex = null
     this.lit = null
     this.cueHidden = false
-    this.lastTick = null
     if (this.session) {
       if (reason === 'finished') this.finishSession(true)
     } else {

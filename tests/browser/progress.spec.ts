@@ -84,6 +84,27 @@ test('a session asks once per pattern, after it ends', async ({ page }) => {
   await expect(page.locator('li')).toHaveCount(1)
 })
 
+for (const [name, bpm, frameMs] of [['at a tempo whose beats add up to just under 60 seconds', 88, 0], ['when the screen misses beats', 120, 400]] as const) {
+  test(`a one-minute block is asked about ${name}`, async ({ page }) => {
+    test.setTimeout(60_000)
+    await speedUp(page)
+    await page.addInitScript((ms) => {
+      if (ms) window.requestAnimationFrame = (callback) => window.setTimeout(() => callback(performance.now()), ms)
+    }, frameMs)
+    await page.goto('/')
+    const block = {
+      id: 'a', pattern: { id: 'p', name: 'First', subdivision: '1/16', groups: [[{ hand: 'R', level: 'accent' }, { hand: 'L', level: 'normal' }]] },
+      signature: '4/4', subdivision: '1/16', minutes: 1, bpm,
+      trainerOn: false, trainer: { start: 80, target: 120, step: 5, bars: 8 }, gapOn: false, gap: { sounding: 3, silent: 1 },
+    }
+    await restore(page, { sessions: [{ id: 's', name: 'One', blocks: [block] }] })
+    await tab(page, 'Practice')
+    await page.getByRole('button', { name: 'Start One' }).click()
+    await expect(page.getByText('Session complete')).toBeVisible({ timeout: 40_000 })
+    await expect(page.getByText('Was it clean?')).toBeVisible()
+  })
+}
+
 test('records and the chart follow new, edited and deleted entries', async ({ page }) => {
   await page.goto('/')
   await restore(page, { logs: [log(0, 110), log(7, 128), log(14, 100), log(3, 140, false), log(1, 90, true, 'gone', 'Deleted pattern')] })
