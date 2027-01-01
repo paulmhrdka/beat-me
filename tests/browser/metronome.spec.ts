@@ -83,8 +83,12 @@ test('leaving the app stops playback', async ({ page }) => {
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { value: true, configurable: true })
     document.dispatchEvent(new Event('visibilitychange'))
+    Object.defineProperty(document, 'hidden', { value: false, configurable: true })
   })
   await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
+  await expect(page.getByText('Stopped because you left the app.')).toBeVisible()
+  await page.getByRole('button', { name: 'Start' }).click()
+  await expect(page.getByText('Stopped because you left the app.')).toHaveCount(0)
 })
 
 test('a plain metronome does not ask for longer practice', async ({ page }) => {

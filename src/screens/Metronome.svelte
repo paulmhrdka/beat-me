@@ -27,6 +27,16 @@
   const pattern = $derived(metronome.pattern)
   const trainer = $derived(settings.trainerOn ? settings.trainer : null)
   const step = $derived(trainer && trainerStatus(trainer, metronome.bar))
+  const stopped = $derived(
+    metronome.stopReason &&
+      {
+        'could not start': 'The sound could not start. Tap Start again.',
+        'audio interrupted': 'Stopped because the sound was interrupted.',
+        'left the app': 'Stopped because you left the app.',
+        button: '',
+        finished: '',
+      }[metronome.stopReason],
+  )
   const beatName = { accent: 'Accent', normal: 'Normal', muted: 'Muted' }
   const taps = new TapTempo()
   let picking = $state(false)
@@ -160,9 +170,7 @@
     </div>
   </div>
 
-  {#if metronome.stopReason === 'could not start' || metronome.stopReason === 'audio interrupted'}
-    <p role="status">{metronome.stopReason === 'could not start' ? 'The sound could not start. Tap Start again.' : 'Stopped because the sound was interrupted.'}</p>
-  {/if}
+  {#if stopped}<p role="status">{stopped}</p>{/if}
   {#if metronome.tooShort}<p role="status">Practice for at least 1 minute to log it.</p>{/if}
 
   <button class="primary" onclick={() => metronome.toggle()}>

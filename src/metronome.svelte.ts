@@ -222,6 +222,7 @@ export class Metronome {
 
   closeSession(): void {
     this.session = null
+    this.stopReason = null
     this.bar = 0
   }
 
@@ -322,8 +323,9 @@ export class Metronome {
   private stopped(reason: StopReason): void {
     cancelAnimationFrame(this.frame)
     this.playing = false
+    // The editor has nowhere to show why a preview stopped, and the Metronome screen would show it later.
+    this.stopReason = this.preview ? null : reason
     this.preview = null
-    this.stopReason = reason
     this.beat = null
     this.countingIn = false
     this.noteIndex = null
