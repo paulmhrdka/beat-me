@@ -2,7 +2,7 @@
 
 A metronome for sticking practice on a drum pad. It shows and sounds which hand plays each note.
 
-**App:** https://beat-me-audio-test.vercel.app
+**App:** https://paradido.vercel.app
 
 It is a web app that installs to the Home Screen and works offline after the first load. There is no account, server or analytics: all practice data stays in the browser.
 

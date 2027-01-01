@@ -11,7 +11,7 @@
 | Offline and install | `vite-plugin-pwa` |
 | Tests | Vitest for logic, Playwright for screens |
 | Styling | Plain CSS using the Pencil colours. Archivo bundled with the app. |
-| Hosting | Vercel, Analytics off. Permanent address: `beat-me-audio-test.vercel.app` |
+| Hosting | Vercel, Analytics off. Permanent address: `paradido.vercel.app` |
 | App icon | Two pads, teal left and orange right (`design/app-icon.svg`) |
 | Listening | Phone speaker or wired. Bluetooth is best effort. |
 | Music from other apps | Not supported. Clicking in silent mode has priority. |
