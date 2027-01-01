@@ -77,6 +77,14 @@ test('settings return after reopening', async ({ page }) => {
   await expect(page.getByRole('button', { name: '2 bars' })).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('the sound buttons say what they turn off', async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 1000, 'The desktop top bar has icons only')
+  await expect(page.getByRole('button', { name: 'Click sound' })).toHaveText('Click')
+  await expect(page.getByRole('button', { name: 'Hand sounds' })).toHaveText('Hand')
+  await page.getByRole('button', { name: 'Click sound' }).click()
+  await expect(page.getByRole('button', { name: 'Click sound' })).toHaveAttribute('aria-pressed', 'false')
+})
+
 test('leaving the app stops playback', async ({ page }) => {
   await page.getByRole('button', { name: 'Start' }).click()
   await flash(page, 'right')

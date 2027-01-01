@@ -83,11 +83,11 @@
   {#if !wide.current}
     <header>
       <h1>BeatMe</h1>
-      <button class="round" aria-label="Click sound" aria-pressed={settings.clickOn} onclick={() => metronome.update({ clickOn: !settings.clickOn })}>
-        <Icon name="click" />
+      <button class="round sound" aria-label="Click sound" aria-pressed={settings.clickOn} onclick={() => metronome.update({ clickOn: !settings.clickOn })}>
+        <Icon name="click" />Click
       </button>
-      <button class="round" aria-label="Hand sounds" aria-pressed={settings.handsOn} onclick={() => metronome.update({ handsOn: !settings.handsOn })}>
-        <Icon name="hands" />
+      <button class="round sound" aria-label="Hand sounds" aria-pressed={settings.handsOn} onclick={() => metronome.update({ handsOn: !settings.handsOn })}>
+        <Icon name="hands" />Hand
       </button>
       <button class="round" aria-label="Settings" onclick={onsettings}><Icon name="settings" /></button>
     </header>
@@ -193,6 +193,20 @@
     flex: 1;
     font-size: 18px;
     font-weight: 600;
+  }
+  .sound {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    padding: 0 14px 0 12px;
+    border-radius: 22px;
+    font-size: 14px;
+  }
+  /* The line for a sound that is off stays on the icon. */
+  .sound::after {
+    top: 21px;
+    left: 10px;
   }
   .controls {
     display: contents;
