@@ -20,6 +20,31 @@ test('counts in, shows the sticking beat by beat, and stops', async ({ page }) =
   await expect(page.locator('.next')).toHaveText(/^Next\s*L\s*R\s*L\s*L$/)
 })
 
+test('lights each note of the beat in turn, one at a time', async ({ page }) => {
+  await page.getByRole('button', { name: 'Start' }).click()
+  await page.locator('.live').waitFor()
+  for (const place of [0, 1, 2, 3, 0]) {
+    await page.waitForFunction((place) => {
+      const lit = [...document.querySelectorAll('.live .hit')].flatMap((hit, i) => (hit.classList.contains('current') ? [i] : []))
+      return lit.length === 1 && lit[0] === place
+    }, place, { polling: 'raf' })
+  }
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await expect(page.locator('.hit.current')).toHaveCount(0)
+})
+
+test('with Reduce Motion, lights fast notes in groups', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.getByRole('button', { name: 'Start' }).click()
+  await page.locator('.live').waitFor()
+  for (const places of ['0,1', '2,3', '0,1']) {
+    await page.waitForFunction((places) => {
+      const lit = [...document.querySelectorAll('.live .hit')].flatMap((hit, i) => (hit.classList.contains('current') ? [i] : []))
+      return lit.join() === places
+    }, places, { polling: 'raf' })
+  }
+})
+
 test('changes everything while playing, without stopping', async ({ page }) => {
   await page.getByRole('button', { name: 'Start' }).click()
   await shows(page, 'right')

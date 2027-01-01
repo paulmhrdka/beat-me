@@ -1,6 +1,6 @@
 <script lang="ts">
   import { prefersReducedMotion } from 'svelte/motion'
-  import { phraseAt, type Note } from '../engine/timeline'
+  import { phraseAt, secondsPerTick, type Note } from '../engine/timeline'
   import type { Pattern } from '../domain/patterns'
   import type { Metronome } from '../metronome.svelte'
 
@@ -20,11 +20,20 @@
     const beats = (metronome.tick - now.start) / setup.beatTicks + (prefersReducedMotion.current ? 1 : metronome.beatPart)
     return (beats * setup.beatTicks) / now.ticks
   })
+  const noteSeconds = $derived(setup.noteTicks * secondsPerTick(metronome.heard ? metronome.bpm : setup.bpm))
+  // With Reduce Motion, fast notes light in equal groups, so the light moves about 4 times a second at most.
+  const together = $derived(
+    prefersReducedMotion.current ? ([1, 2, 3, 4, 6].find((n) => now.columns % n === 0 && n * noteSeconds >= 0.24) ?? now.columns) : 1,
+  )
+  // Notes stay lit until the next ones, so nothing blinks between them.
+  const current = $derived(
+    metronome.heard && Math.floor((metronome.tick - now.start + metronome.beatPart * setup.beatTicks) / setup.noteTicks / together),
+  )
 </script>
 
-{#snippet letters(notes: Note[])}
+{#snippet letters(notes: Note[], lit: number | null = null)}
   {#each notes as { hand, level }, i (i)}
-    <span class={['hit', hand === 'R' ? 'right' : 'left', level]}>{level === 'ghost' ? `(${hand})` : hand}</span>
+    <span class={['hit', hand === 'R' ? 'right' : 'left', level, Math.floor(i / together) === lit && 'current']}>{level === 'ghost' ? `(${hand})` : hand}</span>
   {/each}
 {/snippet}
 
@@ -44,7 +53,10 @@
     </div>
   {:else}
     <div class={['stage', metronome.heard && 'live']} style:--columns={now.columns} aria-hidden="true">
-      <div class="notes">{@render letters(now.notes)}</div>
+      <!-- New letters for each phrase, so none fades from the color of the one before it. -->
+      {#key now.start}
+        <div class="notes" style:--fade="{Math.min(noteSeconds, 0.25)}s">{@render letters(now.notes, current)}</div>
+      {/key}
       <div class="line" style:width="{(now.notes.length / now.columns) * 100}%"><div style:transform="scaleX({played})"></div></div>
     </div>
   {/if}
@@ -140,6 +152,21 @@
   }
   .notes .ghost {
     font-size: 0.58em;
+  }
+  /* While playing, color marks the current note. Accents keep their mark. */
+  .live .notes .hit {
+    color: var(--text-3);
+    transition: color var(--fade) ease-out;
+  }
+  /* Lights at once, to stay in time with the sound. */
+  .live .notes .current {
+    transition: none;
+  }
+  .live .notes .right.current {
+    color: var(--right);
+  }
+  .live .notes .left.current {
+    color: var(--left);
   }
   .line {
     height: 4px;

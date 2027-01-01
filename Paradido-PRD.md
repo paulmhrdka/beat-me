@@ -65,7 +65,7 @@ These rules apply to every feature.
 
 | ID | Requirement |
 | --- | --- |
-| S1 | Show the notes of the current beat as large L and R letters in one row, with a line that moves through the beat. Nothing flashes on single notes. A beat with one or two notes is shown together with the next ones. |
+| S1 | Show the notes of the current beat as large L and R letters in one row, with a line that moves through the beat. While playing, the current note is lit in its hand's color until the next one. The light then fades out smoothly. Nothing blinks between notes, pulses or changes size. With the device's Reduce Motion setting, fast notes light in groups, so the light moves about 4 times a second at most. A beat with one or two notes is shown together with the next ones. |
 | S2 | Show the notes that come next. Mark accents and ghost notes. The Patterns screens show the full pattern. |
 | S3 | Give the right and left hand different sounds. Accents are louder and ghost notes quieter. |
 | S4 | Offer at least 3 beat-click sounds. |
