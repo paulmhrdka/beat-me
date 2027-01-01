@@ -111,6 +111,30 @@
   .ghost {
     opacity: 0.6;
   }
+  @media (max-width: 999px) and (max-height: 740px) {
+    .pads {
+      min-height: 64px;
+    }
+    .pad strong,
+    .count strong {
+      font-size: max(8vh, 52px);
+    }
+    .silent {
+      gap: 4px;
+    }
+    .silent b {
+      font-size: 24px;
+    }
+    .cycle {
+      margin-top: 0;
+    }
+  }
+  @media (max-width: 999px) and (max-height: 500px) and (orientation: landscape) {
+    .pad strong,
+    .count strong {
+      font-size: 68px;
+    }
+  }
   @media (min-width: 1000px) {
     .pads {
       gap: 16px;

@@ -267,7 +267,7 @@
   }
   .tempo {
     display: grid;
-    grid-template-columns: 48px 48px 1fr 48px 48px;
+    grid-template-columns: 48px 48px minmax(0, 1fr) 48px 48px;
     align-items: center;
     gap: 8px;
   }
@@ -278,7 +278,7 @@
     font-size: 13px;
   }
   .tempo input {
-    width: 130px;
+    width: 100%;
     height: 60px;
     border: 0;
     border-radius: 12px;
@@ -343,6 +343,72 @@
     position: sticky;
     bottom: var(--below);
     font-size: 20px;
+  }
+  /* Narrow phones: three digits still fit between the buttons. */
+  @media (max-width: 389px) {
+    .tempo {
+      gap: 4px;
+    }
+    .tempo input {
+      font-size: calc((100vw - 248px) / 2);
+    }
+  }
+  /* Short phones: everything fits above the Start button. */
+  @media (max-width: 999px) and (max-height: 740px) {
+    main,
+    .speed,
+    .setup {
+      gap: 8px;
+    }
+    .pattern {
+      gap: 4px;
+      padding-block: 4px 8px;
+    }
+    .tempo input {
+      height: 52px;
+      line-height: 52px;
+    }
+  }
+  /* A phone on its side: what to play on the left, the controls on the right. */
+  @media (max-width: 999px) and (max-height: 500px) and (orientation: landscape) {
+    main {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+      column-gap: 16px;
+      max-width: none;
+      padding-right: max(20px, env(safe-area-inset-right));
+      padding-left: max(20px, env(safe-area-inset-left));
+    }
+    header {
+      grid-area: 1 / 2;
+    }
+    main > :global(.pads) {
+      grid-area: 1 / 1 / 3 / 2;
+    }
+    .pattern,
+    p,
+    .primary {
+      grid-column: 1;
+    }
+    .controls {
+      display: grid;
+      grid-area: 2 / 2 / span 3 / 3;
+      align-content: space-between;
+      gap: 4px;
+    }
+    .speed,
+    .setup {
+      gap: 4px;
+    }
+    .tempo {
+      gap: 4px;
+    }
+    .tempo input {
+      font-size: 48px;
+      height: 44px;
+      line-height: 44px;
+    }
   }
   @media (min-width: 1000px) {
     main.page {

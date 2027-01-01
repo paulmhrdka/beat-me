@@ -83,6 +83,11 @@
   .left.current {
     background: var(--left);
   }
+  @media (max-width: 999px) and (max-height: 500px) and (orientation: landscape) {
+    .note {
+      width: 28px;
+    }
+  }
   @media (min-width: 1000px) {
     .row {
       gap: 24px;

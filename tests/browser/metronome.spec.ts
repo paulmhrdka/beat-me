@@ -100,3 +100,27 @@ test('a plain metronome does not ask for longer practice', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
   await expect(page.getByRole('status')).toHaveCount(0)
 })
+
+for (const [width, height] of [[360, 640], [375, 667], [393, 852], [852, 393]] as const) {
+  test(`every control is in reach at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    const problems = () => page.evaluate(() => {
+      const main = document.querySelector('main')!
+      const right = main.getBoundingClientRect().right - parseFloat(getComputedStyle(main).paddingRight)
+      return [...main.querySelectorAll('button, select, input')].flatMap((control) => {
+        const box = control.getBoundingClientRect()
+        const name = control.getAttribute('aria-label') ?? control.textContent!.trim()
+        // Near the top and bottom edges too, where the Start button or the tab bar could cover part of it.
+        const covered = [box.top + 3, box.bottom - 3].some((y) => !control.contains(document.elementFromPoint(box.left + box.width / 2, y)))
+        return [...(covered ? [`${name} is covered`] : []), ...(box.right > right + 0.5 ? [`${name} sticks out`] : [])]
+      })
+    })
+    expect(await problems()).toEqual([])
+    await page.getByLabel('BPM', { exact: true }).fill('260')
+    await page.getByLabel('BPM', { exact: true }).press('Enter')
+    expect(await page.getByLabel('BPM', { exact: true }).evaluate((input) => input.scrollWidth - input.clientWidth)).toBeLessThanOrEqual(0)
+    await page.getByRole('button', { name: 'Start' }).click()
+    await flash(page, 'right')
+    expect(await problems()).toEqual([])
+  })
+}
