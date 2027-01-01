@@ -1,4 +1,4 @@
-# BeatMe
+# Paradido
 
 A metronome for sticking practice on a drum pad. It shows and sounds which hand plays each note.
 
@@ -75,5 +75,5 @@ Work goes to `develop` first, then to `master`. GitHub Actions runs every check 
 
 ## Documents
 
-- [Product requirements](BeatMe-PRD.md)
+- [Product requirements](Paradido-PRD.md)
 - [Development plan](PLAN.md)

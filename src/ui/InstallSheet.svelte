@@ -5,13 +5,13 @@
   let { onclose }: { onclose: () => void } = $props()
 </script>
 
-<Sheet title="Install BeatMe first" {onclose}>
+<Sheet title="Install Paradido first" {onclose}>
   <div>
     <p>Safari and the installed app may keep separate data. Install before you save patterns or practice.</p>
     <ol>
       <li><Icon name="share" size={24} />Tap Share in Safari</li>
       <li><Icon name="addBox" size={24} />Tap Add to Home Screen</li>
-      <li><Icon name="tap" size={24} />Open BeatMe from the new icon</li>
+      <li><Icon name="tap" size={24} />Open Paradido from the new icon</li>
     </ol>
     <button class="control" onclick={onclose}>Not now</button>
   </div>

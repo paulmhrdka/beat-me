@@ -15,7 +15,7 @@ interface Schema extends DBSchema {
 
 let connection: Promise<IDBPDatabase<Schema>> | undefined
 const open = () =>
-  openDB<Schema>('beatme', 4, {
+  openDB<Schema>('paradido', 4, {
     // Each step adds to what the phone already has. Never change a step that has shipped.
     upgrade(db, oldVersion) {
       if (oldVersion < 1) db.createObjectStore('settings')

@@ -53,7 +53,12 @@ const change = (edit: (file: Backup) => void): string => {
 }
 
 test('a backup comes back identical', () => {
-  expect(parseBackup(JSON.stringify(createBackup(data, 1)))).toEqual({ app: 'BeatMe', version: 1, exportedAt: 1, ...data })
+  expect(parseBackup(JSON.stringify(createBackup(data, 1)))).toEqual({ app: 'Paradido', version: 1, exportedAt: 1, ...data })
+})
+
+test('a backup made when the app was called BeatMe still restores', () => {
+  const old = JSON.stringify({ ...createBackup(data, 1), app: 'BeatMe' })
+  expect(parseBackup(old)).toEqual(createBackup(data, 1))
 })
 
 test('a backup from before a setting existed gets its default', () => {

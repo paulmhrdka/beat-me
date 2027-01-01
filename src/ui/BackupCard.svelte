@@ -39,7 +39,7 @@
     const { data } = metronome
     const json = JSON.stringify(createBackup({ ...data, settings: { ...data.settings, lastBackup: now } }, now))
     const day = new Date(now).toLocaleDateString('sv') // 2026-12-26
-    const sent = await send(new File([json], `beatme-backup-${day}.json`, { type: 'application/json' }))
+    const sent = await send(new File([json], `paradido-backup-${day}.json`, { type: 'application/json' }))
     if (sent) metronome.update({ lastBackup: now })
   }
 
@@ -87,7 +87,7 @@
 {#if invalid}
   <Sheet title="This file can’t be restored" onclose={() => (invalid = false)}>
     <div class="invalid">
-      <p>It isn’t a valid BeatMe backup. Your current data hasn’t changed.</p>
+      <p>It isn’t a valid Paradido backup. Your current data hasn’t changed.</p>
       <button class="primary" onclick={() => ((invalid = false), input.click())}>Choose another file</button>
       <button class="control" onclick={() => (invalid = false)}>Close</button>
     </div>

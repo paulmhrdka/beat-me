@@ -14,13 +14,13 @@ export interface Data {
 }
 
 export interface Backup extends Data {
-  app: 'BeatMe'
+  app: 'Paradido'
   version: 1
   exportedAt: number
 }
 
 export function createBackup(data: Data, now: number): Backup {
-  return { app: 'BeatMe', version: 1, exportedAt: now, ...data }
+  return { app: 'Paradido', version: 1, exportedAt: now, ...data }
 }
 
 type Check = (value: unknown) => boolean
@@ -80,11 +80,12 @@ export function parseBackup(json: string): Backup | null {
     return null
   }
   const valid = shape<Backup>({
-    app: oneOf(['BeatMe']), version: oneOf([1]), exportedAt: positive,
+    // The app was called BeatMe before.
+    app: oneOf(['Paradido', 'BeatMe']), version: oneOf([1]), exportedAt: positive,
     // Settings added after the backup was made get their defaults.
     settings: (value) => typeof value === 'object' && value !== null && settings({ ...DEFAULT_SETTINGS, ...value }),
     patterns: listOf(pattern), sessions: listOf(session), logs: listOf(log),
   })(file)
   if (!valid || ![file.patterns, file.sessions, file.logs].every(uniqueIds)) return null
-  return { ...file, settings: { ...DEFAULT_SETTINGS, ...file.settings } }
+  return { ...file, app: 'Paradido', settings: { ...DEFAULT_SETTINGS, ...file.settings } }
 }

@@ -81,7 +81,7 @@
 <main class="page tabbed">
   {#if !wide.current}
     <header>
-      <h1>BeatMe</h1>
+      <h1>Paradido</h1>
       <button class="round sound" aria-label="Click sound" aria-pressed={settings.clickOn} onclick={() => metronome.update({ clickOn: !settings.clickOn })}>
         <Icon name="click" />Click
       </button>

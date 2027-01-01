@@ -96,7 +96,7 @@ test('built-ins can only be duplicated; copies can be edited and deleted', async
 test('settings saved by the previous version survive the storage upgrade', async ({ page }) => {
   await page.goto('/icon-192.png')
   await page.evaluate(() => new Promise<void>((resolve, reject) => {
-    const request = indexedDB.open('beatme', 1)
+    const request = indexedDB.open('paradido', 1)
     request.onupgradeneeded = () => request.result.createObjectStore('settings').put({ bpm: 137, patternId: 'double-stroke' }, 'last')
     request.onsuccess = () => (request.result.close(), resolve())
     request.onerror = () => reject(request.error)

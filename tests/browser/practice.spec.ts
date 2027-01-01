@@ -140,7 +140,7 @@ test('a three-block session runs to the end untouched, and leaving the app pause
       signature: '4/4', subdivision: '1/16', minutes: 2 / 60, bpm: 240,
       trainerOn: false, trainer: { start: 80, target: 120, step: 5, bars: 8 }, gapOn: false, gap: { sounding: 3, silent: 1 },
     }
-    const request = indexedDB.open('beatme')
+    const request = indexedDB.open('paradido')
     request.onsuccess = () => {
       const change = request.result.transaction('sessions', 'readwrite')
       change.objectStore('sessions').put({ id: 's', name: 'Quick', blocks: [1, 2, 3].map((id) => ({ ...block, id })) })

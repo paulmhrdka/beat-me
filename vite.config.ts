@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'prompt',
       workbox: { globPatterns: ['**/*.{html,js,css,woff2,png}'] },
       manifest: {
-        name: 'BeatMe',
-        short_name: 'BeatMe',
+        name: 'Paradido',
+        short_name: 'Paradido',
         description: 'Sticking metronome',
         display: 'standalone',
         background_color: '#141110',

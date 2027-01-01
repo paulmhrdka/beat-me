@@ -32,7 +32,7 @@ test('every screen passes the accessibility scan', async ({ page }) => {
   const log = (daysAgo: number, clean: boolean) => ({
     id: `${daysAgo}`, date: Date.now() - daysAgo * day, patternId: 'p', patternName: 'P', subdivision: '1/16', bpm: 100 + daysAgo, clean, seconds: 90,
   })
-  const file = { app: 'BeatMe', version: 1, exportedAt: Date.now(), settings: {}, patterns: [], sessions: [], logs: [log(1, true), log(2, false), log(9, true)] }
+  const file = { app: 'Paradido', version: 1, exportedAt: Date.now(), settings: {}, patterns: [], sessions: [], logs: [log(1, true), log(2, false), log(9, true)] }
   await page.getByLabel('Backup file').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) })
   await expect(page.getByRole('dialog')).toBeVisible()
   await scan(page, 'Restore warning')

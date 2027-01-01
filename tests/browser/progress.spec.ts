@@ -21,7 +21,7 @@ const log = (daysAgo: number, bpm: number, clean = true, patternId = 'single-par
 /** Puts data in place through the app's own restore. */
 async function restore(page: Page, change: object) {
   await page.getByRole('button', { name: 'Settings' }).click()
-  const file = { app: 'BeatMe', version: 1, exportedAt: Date.now(), settings: {}, patterns: [], sessions: [], logs: [], ...change }
+  const file = { app: 'Paradido', version: 1, exportedAt: Date.now(), settings: {}, patterns: [], sessions: [], logs: [], ...change }
   await page.getByLabel('Backup file').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) })
   await page.getByRole('button', { name: 'Replace data' }).click()
   await expect(page.getByText('Backup restored.')).toBeVisible()
@@ -174,7 +174,7 @@ test('export, erase and restore bring back identical data', async ({ page }) => 
     const download = page.waitForEvent('download')
     await page.getByRole('button', { name: 'Export' }).click()
     const file = await download
-    expect(file.suggestedFilename()).toMatch(/^beatme-backup-\d{4}-\d\d-\d\d\.json$/)
+    expect(file.suggestedFilename()).toMatch(/^paradido-backup-\d{4}-\d\d-\d\d\.json$/)
     return JSON.parse(await readFile((await file.path())!, 'utf8'))
   }
   const first = await save()
@@ -182,7 +182,7 @@ test('export, erase and restore bring back identical data', async ({ page }) => 
   await page.waitForTimeout(400)
 
   await page.goto('/icon-192.png')
-  await page.evaluate(() => new Promise((resolve) => (indexedDB.deleteDatabase('beatme').onsuccess = resolve)))
+  await page.evaluate(() => new Promise((resolve) => (indexedDB.deleteDatabase('paradido').onsuccess = resolve)))
   await page.goto('/')
   await expect(page.getByLabel('BPM', { exact: true })).toHaveValue('80')
   await restore(page, first)
@@ -218,7 +218,7 @@ test('an invalid file changes nothing', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Add 5 BPM' }).click()
   await page.getByRole('button', { name: 'Settings' }).click()
-  await page.getByLabel('Backup file').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"BeatMe"}') })
+  await page.getByLabel('Backup file').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"Paradido"}') })
   await expect(page.getByText('This file can’t be restored')).toBeVisible()
   await page.getByRole('button', { name: 'Close' }).click()
   await page.getByRole('button', { name: 'Back' }).click()
@@ -229,13 +229,13 @@ test('Safari on iPhone suggests installing before saving, once, without blocking
   await page.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { value: false }) })
   await page.goto('/')
   await tab(page, 'Patterns')
-  await expect(page.getByText('Install BeatMe first')).toHaveCount(0)
+  await expect(page.getByText('Install Paradido first')).toHaveCount(0)
   await page.getByRole('button', { name: 'New pattern' }).click()
-  await expect(page.getByText('Install BeatMe first')).toBeVisible()
+  await expect(page.getByText('Install Paradido first')).toBeVisible()
   await page.getByRole('button', { name: 'Not now' }).click()
   await page.getByLabel('Name').fill('Mine')
   await page.getByRole('button', { name: 'Save pattern' }).click()
   await page.getByRole('button', { name: 'New pattern' }).click()
   await expect(page.getByLabel('Name')).toBeVisible()
-  await expect(page.getByText('Install BeatMe first')).toHaveCount(0)
+  await expect(page.getByText('Install Paradido first')).toHaveCount(0)
 })

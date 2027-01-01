@@ -1,6 +1,6 @@
-# BeatMe development plan
+# Paradido development plan
 
-26 Dec 2026 · Based on `BeatMe-PRD.md` and `design/beatme-design.pen`
+26 Dec 2026 · Based on `Paradido-PRD.md` and `design/beatme-design.pen`
 
 ## Decisions
 

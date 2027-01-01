@@ -17,7 +17,7 @@
 </script>
 
 <header>
-  <h1>BeatMe</h1>
+  <h1>Paradido</h1>
   {#if !bare}
     <nav>
       {#each TABS as tab (tab.id)}
