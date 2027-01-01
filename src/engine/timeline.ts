@@ -69,6 +69,13 @@ export function bpmAt(bar: number, { bpm, trainer }: Setup): number {
   return Math.min(trainer.target, trainer.start + Math.floor(bar / trainer.bars) * trainer.step)
 }
 
+/** The tempo of the last step played in full, or null before the first one ends. */
+export function fullStepBpm(barsPlayed: number, setup: Setup): number | null {
+  const bars = setup.trainer?.bars
+  if (!bars || barsPlayed < bars) return null
+  return bpmAt(Math.floor(barsPlayed / bars) * bars - 1, setup)
+}
+
 export function isSilent(bar: number, gap: Gap | null): boolean {
   return gap !== null && bar % (gap.sounding + gap.silent) >= gap.sounding
 }

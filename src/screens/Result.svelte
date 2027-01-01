@@ -8,6 +8,7 @@
   // Each question gets its own copy of this screen.
   // svelte-ignore state_referenced_locally
   let bpm = $state(question.lastBpm)
+  const last = $derived(question.fullStep ? 'Last full step' : 'Last BPM')
 </script>
 
 <main class="page">
@@ -22,7 +23,7 @@
       <output>{bpm}</output>
       <button class="control" aria-label="1 BPM faster" disabled={bpm >= MAX_BPM} onclick={() => bpm++}><Icon name="add" /></button>
     </div>
-    <small>{bpm === question.lastBpm ? 'Last BPM' : `Last BPM was ${question.lastBpm}`}</small>
+    <small>{bpm === question.lastBpm ? last : `${last} was ${question.lastBpm}`}</small>
   </div>
   <h2>Was it clean?</h2>
   <button class="primary clean" onclick={() => metronome.answer({ clean: true, bpm })}><Icon name="check" size={22} />Clean</button>

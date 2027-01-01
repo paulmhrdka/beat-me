@@ -4,7 +4,7 @@ import { BUILT_IN_PATTERNS, type Pattern } from './domain/patterns'
 import { recordKey, type LogEntry } from './domain/progress'
 import { blockSetup, type Session } from './domain/sessions'
 import { Player, type Mix, type StopReason } from './engine/player'
-import { barAt, bpmAt, isSilent, secondsBefore, secondsPerTick, type Gap, type Hand, type Level, type Setup } from './engine/timeline'
+import { barAt, bpmAt, fullStepBpm, isSilent, secondsBefore, secondsPerTick, type Gap, type Hand, type Level, type Setup } from './engine/timeline'
 import * as db from './storage/db'
 
 const SAVE_DELAY_MS = 200
@@ -19,6 +19,8 @@ interface Practised {
   subdivision: Subdivision
   seconds: number
   lastBpm: number
+  /** The speed trainer played `lastBpm` for a full step. */
+  fullStep: boolean
 }
 
 /** A "Was it clean?" question waiting for an answer. */
@@ -262,7 +264,10 @@ export class Metronome {
     const key = recordKey({ patternId: pattern.id, subdivision })
     const bpm = bpmAt(barAt(tick, setup), setup)
     const seconds = (this.practised.get(key)?.seconds ?? 0) + setup.beatTicks * secondsPerTick(bpm)
-    this.practised.set(key, { pattern, subdivision, seconds, lastBpm: this.session || setup.trainer ? bpm : this.settings.bpm })
+    // A tempo the trainer only just reached is not one to record.
+    const stepBpm = fullStepBpm(barAt(tick + setup.beatTicks, setup), setup)
+    const lastBpm = setup.trainer ? (stepBpm ?? setup.trainer.start) : this.session ? bpm : this.settings.bpm
+    this.practised.set(key, { pattern, subdivision, seconds, lastBpm, fullStep: stepBpm !== null })
   }
 
   private goToBlock(index: number): void {

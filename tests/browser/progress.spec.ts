@@ -62,6 +62,25 @@ test('a minute of practice asks if it was clean, and the answer becomes a record
   await expect(page.getByText('1/16 · 78 BPM · 1 min')).toBeVisible()
 })
 
+test('after a speed trainer, the result starts from the last full step', async ({ page }) => {
+  test.setTimeout(60_000)
+  await speedUp(page)
+  await page.goto('/')
+  await tab(page, 'Practice')
+  await page.getByRole('switch', { name: 'Speed trainer' }).click()
+  await page.getByLabel('Bars/step').fill('10')
+  await page.getByLabel('Bars/step').press('Enter')
+  await page.getByRole('button', { name: 'Start Single paradiddle' }).click()
+  // 90 BPM plays from 58 to 85 seconds.
+  await page.waitForTimeout(18_000)
+  await expect(page.getByRole('region', { name: 'Speed trainer' }).locator('strong')).toHaveText('90')
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await expect(page.locator('output')).toHaveText('85')
+  await expect(page.getByText('Last full step')).toBeVisible()
+  await page.getByRole('button', { name: '1 BPM faster' }).click()
+  await expect(page.getByText('Last full step was 85')).toBeVisible()
+})
+
 test('a session asks once per pattern, after it ends', async ({ page }) => {
   test.setTimeout(75_000)
   await speedUp(page)

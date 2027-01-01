@@ -34,6 +34,7 @@ These fill gaps in the PRD. Change any of them before the step that builds it.
 10. A block's length does not include its count-in. Sessions always count in at least 1 bar.
 11. A paused session resumes at the start of the bar it was paused in, after a count-in.
 12. Added after the PRD: 1/32 notes, in every time signature. This extends M4.
+13. After a speed trainer, the result screen starts from the last step played in full, not from a tempo that was only just reached. Before the first step ends, it starts from the start tempo.
 
 ## Structure
 

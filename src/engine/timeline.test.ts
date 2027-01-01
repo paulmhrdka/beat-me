@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { countInTicks, eventsAt, type Setup } from './timeline'
+import { countInTicks, eventsAt, fullStepBpm, type Setup } from './timeline'
 
 const setup: Setup = {
   beatTicks: 24,
@@ -45,4 +45,10 @@ test('the count-in is one bar of clicks, with muted beats audible and no hands',
     { kind: 'click', tick: -48, beat: 2, level: 'normal' },
     { kind: 'click', tick: -24, beat: 3, level: 'normal' },
   ])
+})
+
+test('a trainer tempo counts only after its whole step', () => {
+  const trained = { ...setup, trainer: { start: 80, target: 92, step: 5, bars: 8 } }
+  expect([0, 7, 8, 15, 16, 23, 24, 31, 32, 99].map((bars) => fullStepBpm(bars, trained))).toEqual([null, null, 80, 80, 85, 85, 90, 90, 92, 92])
+  expect(fullStepBpm(99, setup)).toBeNull()
 })
