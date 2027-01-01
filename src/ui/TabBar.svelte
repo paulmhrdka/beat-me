@@ -28,18 +28,14 @@
   nav {
     position: fixed;
     right: 0;
-    bottom: max(env(safe-area-inset-bottom), 12px);
+    bottom: 0;
     left: 0;
     display: grid;
     grid-auto-columns: 1fr;
     grid-auto-flow: column;
-    max-width: 448px;
-    margin: 0 auto;
-    width: calc(100% - 32px);
-    padding: 6px;
-    border: 1px solid var(--border);
-    border-radius: 30px;
-    background: var(--raised);
+    padding: 6px max(8px, calc(50% - 240px)) calc(env(safe-area-inset-bottom) + 6px);
+    border-top: 1px solid var(--border);
+    background: var(--bg);
   }
   button {
     display: grid;
@@ -47,13 +43,12 @@
     align-content: center;
     gap: 2px;
     min-height: 46px;
-    border-radius: 24px;
+    border-radius: 12px;
     background: none;
     color: var(--text-3);
     font-size: 12px;
   }
   [aria-current] {
-    background: var(--sunken);
     color: var(--text);
   }
 </style>

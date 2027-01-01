@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { flash } from './flash'
+import { shows } from './hand'
 import { test } from './test'
 
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name }).click()
@@ -37,7 +37,7 @@ test('the target cannot be below the start', async ({ page }) => {
   await expect(page.getByLabel('Target')).toHaveValue('150')
 })
 
-test('silent bars hide the lights unless the setting keeps them', async ({ page }) => {
+test('silent bars hide the sticking unless the setting keeps them', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('BPM', { exact: true }).fill('240')
   await page.getByLabel('BPM', { exact: true }).press('Enter')
@@ -47,11 +47,11 @@ test('silent bars hide the lights unless the setting keeps them', async ({ page 
   await type(page, 'Silent bars', 8)
   await page.getByRole('button', { name: 'Start Single paradiddle' }).click()
   await expect(page.getByText('Silent bar', { exact: true })).toBeVisible()
-  await expect(page.locator('.note.current')).toHaveCount(0)
+  await expect(page.locator('.notes')).toHaveCount(0)
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('switch', { name: 'Show L/R cue in silent bars' }).click()
   await page.getByRole('button', { name: 'Back' }).click()
-  await flash(page, 'right')
+  await shows(page, 'right')
   await expect(page.getByText('Silent bar', { exact: true })).toHaveCount(0)
 })
 
@@ -105,7 +105,7 @@ test('builds, reorders, saves, plays, pauses, skips and deletes a session', asyn
   await page.getByRole('button', { name: 'Start Daily warmup' }).click()
   await expect(page.getByText('Block 1 of 3')).toBeVisible()
   await expect(page.getByText('Count-in, starts on right')).toBeVisible()
-  await flash(page, 'left')
+  await shows(page, 'left')
   await expect(page.getByRole('timer')).toHaveText('4:58')
   await page.getByRole('button', { name: 'Pause' }).click()
   const paused = await page.getByRole('timer').textContent()
@@ -113,7 +113,7 @@ test('builds, reorders, saves, plays, pauses, skips and deletes a session', asyn
   await expect(page.getByRole('timer')).toHaveText(paused!)
   await page.getByRole('button', { name: 'Resume' }).click()
   await expect(page.getByText('Count-in, starts on right')).toBeVisible()
-  await flash(page, 'right')
+  await shows(page, 'right')
   await page.getByRole('button', { name: 'Skip' }).click()
   await expect(page.getByText('Block 2 of 3')).toBeVisible()
   await expect(page.getByText('Count-in, starts on right')).toBeVisible()
@@ -151,7 +151,7 @@ test('a three-block session runs to the end untouched, and leaving the app pause
   await page.reload()
   await tab(page, 'Practice')
   await page.getByRole('button', { name: 'Start Quick' }).click()
-  await flash(page, 'right')
+  await shows(page, 'right')
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { value: true, configurable: true })
     document.dispatchEvent(new Event('visibilitychange'))

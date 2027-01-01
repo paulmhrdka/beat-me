@@ -1,6 +1,6 @@
 import { Scheduler } from './scheduler'
 import { bookSound, createSounds, type ClickSound } from './sounds'
-import type { Note, Setup, TimelineEvent } from './timeline'
+import type { Setup, TimelineEvent } from './timeline'
 
 const PUMP_MS = 25
 const START_DELAY_SECONDS = 0.1
@@ -23,8 +23,10 @@ export interface Position {
   /** The last beat. Its tick is below zero during a count-in. */
   tick: number
   beat: number
+  /** Seconds since that beat. */
+  age: number
   /** Null until the pattern starts. */
-  note: (Note & { index: number; age: number }) | null
+  noteIndex: number | null
   ended: boolean
   /** Every beat heard since the last call, so a slow frame loses none. */
   beats: { tick: number; setup: Setup }[]
@@ -48,8 +50,8 @@ export class Player {
   private run: Run | null = null
   private wakeLock: WakeLockSentinel | null = null
   private cues: { event: TimelineEvent; time: number; setup: Setup }[] = []
-  private heardClick: { event: Click; setup: Setup } | null = null
-  private heardHand: { event: HandNote; time: number } | null = null
+  private heardClick: { event: Click; time: number; setup: Setup } | null = null
+  private heardHand: HandNote | null = null
   private ended = false
 
   constructor(
@@ -160,21 +162,21 @@ export class Player {
     while (this.cues[0] && this.cues[0].time <= now) {
       const { event, time, setup } = this.cues.shift()!
       if (event.kind === 'end') this.ended = true
-      else if (event.kind === 'hand') this.heardHand = { event, time }
+      else if (event.kind === 'hand') this.heardHand = event
       else {
-        this.heardClick = { event, setup }
+        this.heardClick = { event, time, setup }
         beats.push({ tick: event.tick, setup })
         if (event.tick < 0) this.heardHand = null
       }
     }
     if (!this.heardClick) return null
-    const { event, setup } = this.heardClick
-    const hand = this.heardHand
+    const { event, time, setup } = this.heardClick
     return {
       setup,
       tick: event.tick,
       beat: event.beat,
-      note: hand && { index: hand.event.index, hand: hand.event.hand, level: hand.event.level, age: now - hand.time },
+      age: now - time,
+      noteIndex: this.heardHand?.index ?? null,
       ended: this.ended,
       beats,
     }

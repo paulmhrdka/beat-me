@@ -80,7 +80,7 @@ button {
 
 /* Leaves room for the tab bar. */
 .tabbed {
-  --below: calc(82px + max(env(safe-area-inset-bottom), 12px));
+  --below: calc(72px + env(safe-area-inset-bottom));
   padding-bottom: var(--below);
 }
 
@@ -166,7 +166,7 @@ button {
   min-height: 48px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: var(--raised);
+  background: none;
 }
 
 .control:active {
@@ -179,14 +179,14 @@ button {
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: none;
   color: var(--text-2);
 }
 
 /* A sound that is switched off gets a line through its icon. */
 .round[aria-pressed='false'] {
-  background: var(--sunken);
   color: var(--text-3);
 }
 

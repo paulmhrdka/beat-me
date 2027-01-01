@@ -48,9 +48,6 @@
   nav {
     display: flex;
     gap: 4px;
-    padding: 4px;
-    border-radius: 16px;
-    background: var(--surface);
   }
   nav button {
     min-height: 40px;
@@ -60,7 +57,6 @@
     color: var(--text-3);
   }
   nav [aria-current] {
-    background: var(--raised);
     color: var(--text);
   }
   div {

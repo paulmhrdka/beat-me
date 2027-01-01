@@ -4,12 +4,10 @@ import { BUILT_IN_PATTERNS, type Pattern } from './domain/patterns'
 import { recordKey, type LogEntry } from './domain/progress'
 import { blockSetup, type Session } from './domain/sessions'
 import { Player, type Mix, type StopReason } from './engine/player'
-import { barAt, bpmAt, fullStepBpm, isSilent, secondsBefore, secondsPerTick, type Gap, type Hand, type Level, type Setup } from './engine/timeline'
+import { barAt, bpmAt, fullStepBpm, isSilent, secondsBefore, secondsPerTick, type Gap, type Setup } from './engine/timeline'
 import * as db from './storage/db'
 
 const SAVE_DELAY_MS = 200
-/** The light goes dark before the next note, so two notes in a row on one hand flash twice. */
-const LIT_PART = 0.6
 /** Shorter practice is not worth logging. */
 const ASK_AFTER_SECONDS = 60
 
@@ -60,13 +58,17 @@ export class Metronome {
   beat = $state<number | null>(null)
   countingIn = $state(false)
   noteIndex = $state<number | null>(null)
-  lit = $state<Hand | null>(null)
-  litLevel = $state<Level>('normal')
+  /** What is being heard. Null before the first beat. */
+  heard = $state.raw<Setup | null>(null)
+  /** The last beat. Below zero during a count-in. */
+  tick = $state(0)
+  /** How much of that beat has passed, 0 to 1. */
+  beatPart = $state(0)
   bar = $state(0)
   bpm = $state(0)
   /** The gap being heard. */
   gap = $state.raw<Gap | null>(null)
-  /** A silent bar is hiding the moving lights. */
+  /** A silent bar is hiding the sticking. */
   cueHidden = $state(false)
 
   /** The session being played or paused. */
@@ -92,6 +94,11 @@ export class Metronome {
 
   get pattern(): Pattern | null {
     return [...BUILT_IN_PATTERNS, ...this.customPatterns].find((p) => p.id === this.settings.patternId) ?? null
+  }
+
+  /** What Start would play. */
+  get ready(): Setup {
+    return this.setups()[0]!
   }
 
   update(change: Partial<Settings>): void {
@@ -272,6 +279,8 @@ export class Metronome {
 
   private goToBlock(index: number): void {
     this.blockIndex = index
+    this.heard = null
+    this.tick = 0
     this.show(blockSetup(this.session!.blocks[index]!, index, 0, 0), 0)
   }
 
@@ -300,17 +309,17 @@ export class Metronome {
     if (!position) return
     for (const beat of position.beats) this.count(beat.setup, beat.tick)
     if (position.ended) return this.player.stop('finished')
-    const { setup, tick, note } = position
+    const { setup, tick } = position
     // After a skip, the old block can still be heard until the next beat.
     if (this.session && setup.block < this.blockIndex) return
     this.countingIn = tick < 0
     this.beat = position.beat
+    this.heard = setup
+    this.tick = tick
     this.show(setup, tick)
-    const noteSeconds = secondsPerTick(this.bpm) * setup.noteTicks
+    this.beatPart = Math.min(1, position.age / (setup.beatTicks * secondsPerTick(this.bpm)))
     this.cueHidden = tick >= 0 && isSilent(this.bar, setup.gap) && !this.settings.cueInSilentBars
-    this.noteIndex = this.cueHidden ? null : (note?.index ?? null)
-    this.lit = note && !this.cueHidden && note.age < noteSeconds * LIT_PART ? note.hand : null
-    this.litLevel = note?.level ?? 'normal'
+    this.noteIndex = this.cueHidden ? null : position.noteIndex
   }
 
   private show(setup: Setup, tick: number): void {
@@ -334,7 +343,8 @@ export class Metronome {
     this.beat = null
     this.countingIn = false
     this.noteIndex = null
-    this.lit = null
+    this.heard = null
+    this.tick = 0
     this.cueHidden = false
     if (this.session) {
       if (reason === 'finished') this.finishSession(true)

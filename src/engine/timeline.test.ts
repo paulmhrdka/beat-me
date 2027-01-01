@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { countInTicks, eventsAt, fullStepBpm, type Setup } from './timeline'
+import { countInTicks, eventsAt, fullStepBpm, phraseAt, type Setup } from './timeline'
 
 const setup: Setup = {
   beatTicks: 24,
@@ -51,4 +51,24 @@ test('a trainer tempo counts only after its whole step', () => {
   const trained = { ...setup, trainer: { start: 80, target: 92, step: 5, bars: 8 } }
   expect([0, 7, 8, 15, 16, 23, 24, 31, 32, 99].map((bars) => fullStepBpm(bars, trained))).toEqual([null, null, 80, 80, 85, 85, 90, 90, 92, 92])
   expect(fullStepBpm(99, setup)).toBeNull()
+})
+
+const hands = (tick: number, s: Setup) => phraseAt(tick, s).notes.map((note) => note.hand).join('')
+
+test('a phrase is the beat being played, and carries the pattern on from the last one', () => {
+  expect([0, 24, 48, 72, 96].map((tick) => hands(tick, setup))).toEqual(['RLLR', 'LLRL', 'LRLL', 'RLLR', 'LLRL'])
+  expect(phraseAt(24, setup)).toMatchObject({ start: 24, ticks: 24, columns: 4 })
+  expect(hands(0, { ...setup, firstBar: 1 })).toBe(hands(96, setup))
+})
+
+test('a beat with few notes is shown with the next ones, up to the bar line', () => {
+  const quarters = { ...setup, noteTicks: 24 }
+  expect(phraseAt(72, quarters)).toMatchObject({ start: 0, ticks: 96, columns: 4 })
+  const seven = { ...setup, beatTicks: 12, beats: Array(7).fill('normal') }
+  expect([0, 36, 72, 84].map((tick) => phraseAt(tick, seven).notes.length)).toEqual([6, 6, 2, 6])
+  expect(phraseAt(60, seven)).toMatchObject({ start: 36, columns: 6 })
+})
+
+test('no pattern has no notes', () => {
+  expect(phraseAt(0, { ...setup, pattern: [] }).notes).toEqual([])
 })

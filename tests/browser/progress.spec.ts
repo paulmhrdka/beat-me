@@ -36,7 +36,7 @@ test('a minute of practice asks if it was clean, and the answer becomes a record
   await tab(page, 'Metronome')
   // Too short to ask about.
   await page.getByRole('button', { name: 'Start' }).click()
-  await expect(page.locator('.note.current')).toHaveCount(1)
+  await expect(page.locator('.live')).toHaveCount(1)
   await page.getByRole('button', { name: 'Stop' }).click()
   const tooShort = page.getByText('Practice for at least 1 minute to log it.')
   await expect(tooShort).toBeVisible()

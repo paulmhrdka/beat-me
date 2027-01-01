@@ -1,29 +1,33 @@
 import { expect } from '@playwright/test'
-import { flash } from './flash'
+import { shows } from './hand'
 import { test } from './test'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('counts in, lights both hands, and stops', async ({ page }) => {
+test('counts in, shows the sticking beat by beat, and stops', async ({ page }) => {
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page.getByText('Count-in, starts on right')).toBeVisible()
-  await flash(page, 'right')
-  await flash(page, 'left')
-  await expect(page.locator('.note.current')).toHaveCount(1)
+  await shows(page, 'right')
+  await shows(page, 'left')
+  const notes = page.locator('.notes')
+  await expect(notes).toHaveText(/^R\s*L\s*R\s*R$/)
+  await expect(notes).toHaveText(/^L\s*R\s*L\s*L$/)
   await page.getByRole('button', { name: 'Stop' }).click()
-  await expect(page.locator('.pad.right, .pad.left, .note.current')).toHaveCount(0)
+  await expect(page.locator('.live')).toHaveCount(0)
+  await expect(notes).toHaveText(/^R\s*L\s*R\s*R$/)
+  await expect(page.locator('.next')).toHaveText(/^Next\s*L\s*R\s*L\s*L$/)
 })
 
 test('changes everything while playing, without stopping', async ({ page }) => {
   await page.getByRole('button', { name: 'Start' }).click()
-  await flash(page, 'right')
+  await shows(page, 'right')
   await page.getByRole('button', { name: 'Add 5 BPM' }).click()
   await expect(page.getByLabel('BPM', { exact: true })).toHaveValue('85')
   await page.getByRole('combobox', { name: 'Subdivision' }).selectOption('1/32')
-  await expect(page.locator('.caption')).toContainText('Single paradiddle · 1/32')
-  await flash(page, 'left')
+  await expect(page.locator('.notes .hit')).toHaveCount(8)
+  await shows(page, 'left')
   await page.getByRole('combobox', { name: 'Subdivision' }).selectOption('Sextuplet')
   await page.getByRole('combobox', { name: 'Time signature' }).selectOption('7/8')
   await expect(page.getByRole('combobox', { name: 'Subdivision' })).toHaveValue('1/16')
@@ -33,8 +37,8 @@ test('changes everything while playing, without stopping', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Beat 1: Muted' })).toBeVisible()
   await page.locator('.pattern').click()
   await page.getByRole('dialog').getByRole('button', { name: /Five stroke roll/ }).click()
-  await expect(page.locator('.note')).toHaveCount(10)
-  await flash(page, 'left')
+  await expect(page.locator('.pattern')).toContainText('Five stroke roll')
+  await shows(page, 'left')
   await page.locator('.pattern').click()
   await page.getByRole('dialog').getByRole('button', { name: /No pattern/ }).click()
   await expect(page.locator('.count')).toContainText('Beat')
@@ -87,7 +91,7 @@ test('the sound buttons say what they turn off', async ({ page }) => {
 
 test('leaving the app stops playback', async ({ page }) => {
   await page.getByRole('button', { name: 'Start' }).click()
-  await flash(page, 'right')
+  await shows(page, 'right')
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { value: true, configurable: true })
     document.dispatchEvent(new Event('visibilitychange'))
@@ -131,7 +135,7 @@ for (const [width, height] of [[360, 640], [375, 667], [393, 852], [852, 393]] a
     await page.getByLabel('BPM', { exact: true }).press('Enter')
     expect(await page.getByLabel('BPM', { exact: true }).evaluate((input) => input.scrollWidth - input.clientWidth)).toBeLessThanOrEqual(0)
     await page.getByRole('button', { name: 'Start' }).click()
-    await flash(page, 'right')
+    await shows(page, 'right')
     expect(await problems()).toEqual([])
   })
 }

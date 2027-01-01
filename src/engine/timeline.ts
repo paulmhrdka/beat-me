@@ -98,6 +98,30 @@ export function eventsAt(tick: number, setup: Setup): TimelineEvent[] {
   return events
 }
 
+/** The notes shown together: one beat, or a few beats when a beat has only one or two notes. */
+export interface Phrase {
+  start: number
+  ticks: number
+  notes: Note[]
+  /** Notes in a full phrase. The last one in a bar can be shorter. */
+  columns: number
+}
+
+/** The phrase being played at a tick from 0. Phrases start again on every bar line. */
+export function phraseAt(tick: number, setup: Setup): Phrase {
+  const bar = barTicks(setup)
+  const perBeat = setup.beatTicks / setup.noteTicks
+  const beats = perBeat >= 3 ? 1 : setup.beatTicks < TICKS_PER_QUARTER ? 3 : 4 / perBeat
+  const full = Math.min(beats * setup.beatTicks, bar)
+  const inBar = tick % bar
+  const start = tick - (inBar % full)
+  const ticks = Math.min(full, bar - (start % bar))
+  const first = (start + setup.firstBar * bar) / setup.noteTicks
+  const count = setup.pattern.length && ticks / setup.noteTicks
+  const notes = Array.from({ length: count }, (_, i) => setup.pattern[(first + i) % setup.pattern.length]!)
+  return { start, ticks, notes, columns: full / setup.noteTicks }
+}
+
 export function secondsPerTick(bpm: number): number {
   return 60 / (bpm * TICKS_PER_QUARTER)
 }

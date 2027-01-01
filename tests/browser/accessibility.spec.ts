@@ -22,7 +22,7 @@ test('every screen passes the accessibility scan', async ({ page }) => {
   await button(page, 'Start').click()
   await expect(page.getByText(/^Count-in/)).toBeVisible()
   await scan(page, 'Count-in')
-  await expect(page.locator('.note.current')).toHaveCount(1)
+  await expect(page.locator('.live')).toHaveCount(1)
   await scan(page, 'Playing')
   await button(page, 'Stop').click()
 

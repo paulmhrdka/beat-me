@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { flash } from './flash'
+import { shows } from './hand'
 import { test } from './test'
 
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name }).click()
@@ -47,8 +47,9 @@ test('the library changes the pattern while it plays, and offers no pattern', as
   await page.goto('/')
   await page.getByRole('button', { name: 'Start' }).click()
   await library(page).getByRole('button', { name: /^Triple stroke/ }).click()
-  await expect(page.locator('.pattern')).toContainText('Triple stroke · Triplet')
-  await flash(page, 'left')
+  await expect(page.locator('.pattern')).toContainText('Triple stroke')
+  await expect(page.getByRole('combobox', { name: 'Subdivision' })).toHaveValue('Triplet')
+  await shows(page, 'left')
   await library(page).getByRole('button', { name: /^No pattern/ }).click()
   await expect(page.locator('.pattern')).toContainText('No pattern')
   await page.getByRole('button', { name: 'Stop' }).click()
@@ -115,7 +116,7 @@ test('a session is built with its blocks alongside, saved and played', async ({ 
   await tab(page, 'Practice')
   await page.getByRole('button', { name: 'Start Desk' }).click()
   await expect(page.getByRole('navigation')).toHaveCount(0)
-  await flash(page, 'right')
+  await shows(page, 'right')
   await page.keyboard.press('Space')
   await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible()
   await page.getByRole('button', { name: 'Skip' }).click()

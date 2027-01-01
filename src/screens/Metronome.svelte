@@ -13,10 +13,9 @@
     withSignature,
   } from '../domain/metronome'
   import Icon from '../ui/Icon.svelte'
-  import NoteStrip from '../ui/NoteStrip.svelte'
-  import Pads from '../ui/Pads.svelte'
   import Select from '../ui/Select.svelte'
   import Slider from '../ui/Slider.svelte'
+  import Sticking from '../ui/Sticking.svelte'
   import { shortcut } from '../ui/keys'
   import { wide } from '../ui/wide'
   import PatternPicker from './PatternPicker.svelte'
@@ -93,14 +92,11 @@
     </header>
   {/if}
 
-  <Pads {metronome} {pattern} />
+  <Sticking {metronome} {pattern} />
 
   <button class="pattern" onclick={() => (picking = true)}>
-    {#if pattern}<NoteStrip groups={pattern.groups} current={metronome.noteIndex} />{/if}
-    <span class="caption">
-      <span>{pattern ? `${pattern.name} · ${settings.subdivision}` : 'No pattern'}</span>
-      <span class="change">{pattern ? 'Change' : 'Choose'}<Icon name="chevron" size={18} /></span>
-    </span>
+    <span>{pattern ? pattern.name : 'No pattern'}</span>
+    <span class="change">{pattern ? 'Change' : 'Choose'}</span>
   </button>
 
   <div class="controls">
@@ -116,8 +112,7 @@
         </div>
       {:else}
         <section class="tempo" aria-label="Tempo">
-          {@render stepButton(-5)}
-          {@render stepButton(-1)}
+          <div class="joined">{@render stepButton(-5)}{@render stepButton(-1)}</div>
           <label>
             <input
               inputmode="numeric"
@@ -132,8 +127,7 @@
             />
             BPM
           </label>
-          {@render stepButton(1)}
-          {@render stepButton(5)}
+          <div class="joined">{@render stepButton(1)}{@render stepButton(5)}</div>
         </section>
         <div class="slide"><Slider label="Tempo" min={MIN_BPM} max={MAX_BPM} value={settings.bpm} onchange={setBpm} /></div>
       {/if}
@@ -158,7 +152,7 @@
         </div>
       </section>
 
-      <section class="beats" aria-label="Beats" style:--columns={settings.beats.length > 6 ? Math.ceil(settings.beats.length / 2) : settings.beats.length}>
+      <section class="beats joined" aria-label="Beats" style:--columns={settings.beats.length > 6 ? Math.ceil(settings.beats.length / 2) : settings.beats.length}>
         {#each settings.beats as level, i (i)}
           <button class={level} aria-label="Beat {i + 1}: {beatName[level]}" onclick={() => cycleBeat(i)}>
             <strong>{i + 1}</strong>
@@ -200,13 +194,12 @@
     gap: 6px;
     width: auto;
     padding: 0 14px 0 12px;
-    border-radius: 22px;
     font-size: 14px;
   }
   /* The line for a sound that is off stays on the icon. */
   .sound::after {
-    top: 21px;
-    left: 10px;
+    top: 20px;
+    left: 9px;
   }
   .controls {
     display: contents;
@@ -218,23 +211,36 @@
     gap: 12px;
   }
   .pattern {
-    display: grid;
-    gap: 8px;
-    padding: 8px 12px 10px;
-    border-radius: 20px;
-    background: var(--sunken);
-    font-weight: 600;
-  }
-  .caption {
-    display: flex;
-    justify-content: space-between;
-    font-weight: 500;
-  }
-  .change {
     display: flex;
     align-items: center;
-    gap: 2px;
+    justify-content: space-between;
+    min-height: 48px;
+    background: none;
+    font-size: 16px;
+    text-align: left;
+  }
+  .change {
     color: var(--text-2);
+    font-size: 15px;
+  }
+  /* Buttons that belong together share one outline. */
+  .joined {
+    display: grid;
+    grid-auto-columns: 48px;
+    grid-auto-flow: column;
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .joined button {
+    border: 0;
+    border-radius: 0;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .joined button:focus-visible {
+    border-radius: 12px;
+    outline-offset: -3px;
   }
   .trainer {
     display: grid;
@@ -259,7 +265,7 @@
     display: block;
     color: var(--text);
     font-size: 64px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 60px;
   }
   .steps {
@@ -281,7 +287,7 @@
   }
   .tempo {
     display: grid;
-    grid-template-columns: 48px 48px minmax(0, 1fr) 48px 48px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 8px;
   }
@@ -300,7 +306,7 @@
     background: none;
     color: var(--text);
     font-size: 64px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 60px;
     text-align: center;
   }
@@ -321,15 +327,13 @@
   .beats {
     display: grid;
     grid-template-columns: repeat(var(--columns), 1fr);
-    gap: 8px;
+    grid-auto-flow: row;
   }
   .beats button {
     display: grid;
     align-content: center;
     min-height: 48px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--raised);
+    background: none;
     color: var(--text-2);
     font-size: 12px;
     line-height: 1.25;
@@ -345,7 +349,6 @@
   }
   .beats .muted,
   .beats .muted strong {
-    background: var(--sunken);
     color: var(--text-3);
   }
   p {
@@ -364,7 +367,7 @@
       gap: 4px;
     }
     .tempo input {
-      font-size: calc((100vw - 248px) / 2);
+      font-size: calc((100vw - 256px) / 2);
     }
   }
   /* Short phones: everything fits above the Start button. */
@@ -373,10 +376,6 @@
     .speed,
     .setup {
       gap: 8px;
-    }
-    .pattern {
-      gap: 4px;
-      padding-block: 4px 8px;
     }
     .tempo input {
       height: 52px;
@@ -397,7 +396,7 @@
     header {
       grid-area: 1 / 2;
     }
-    main > :global(.pads) {
+    main > :global(.sticking) {
       grid-area: 1 / 1 / 3 / 2;
     }
     .pattern,
@@ -429,12 +428,6 @@
       gap: 24px;
       max-width: 880px !important;
     }
-    .pattern {
-      padding: 16px 16px 18px;
-    }
-    .caption {
-      justify-content: center;
-    }
     .change {
       display: none;
     }
@@ -444,7 +437,7 @@
       gap: 24px;
     }
     .speed {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: 1fr 1fr;
       align-content: space-between;
       gap: 12px 8px;
     }
@@ -453,6 +446,9 @@
     }
     .tempo {
       display: contents;
+    }
+    .tempo .joined {
+      grid-auto-columns: 1fr;
     }
     .tempo label {
       display: flex;

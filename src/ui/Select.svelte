@@ -37,7 +37,7 @@
     padding: 0 36px 0 14px;
     border: 1px solid var(--border);
     border-radius: 12px;
-    background: var(--raised);
+    background: none;
     color: var(--text);
     /* Below 16px, iOS zooms the page when a field gets focus. */
     font-size: 16px;

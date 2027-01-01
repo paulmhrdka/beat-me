@@ -65,8 +65,8 @@ These rules apply to every feature.
 
 | ID | Requirement |
 | --- | --- |
-| S1 | Show large L and R indicators, left and right as the player’s hands are. The active hand lights on each note. |
-| S2 | Show the full pattern with the current note, accents and ghost notes marked. |
+| S1 | Show the notes of the current beat as large L and R letters in one row, with a line that moves through the beat. Nothing flashes on single notes. A beat with one or two notes is shown together with the next ones. |
+| S2 | Show the notes that come next. Mark accents and ghost notes. The Patterns screens show the full pattern. |
 | S3 | Give the right and left hand different sounds. Accents are louder and ghost notes quieter. |
 | S4 | Offer at least 3 beat-click sounds. |
 | S5 | Control beat-click and hand-sound volume separately. Either can be turned off. |
@@ -141,11 +141,11 @@ Four main screens are always one tap apart. Layout, colour and type are left to 
 
 | Screen | Must contain |
 | --- | --- |
-| Metronome | L/R indicators, pattern strip, BPM and tempo controls, time signature, subdivision, sound, tap tempo, start/stop |
+| Metronome | Current and next notes, pattern name, BPM and tempo controls, time signature, subdivision, sound, tap tempo, start/stop |
 | Patterns | Built-in and custom patterns with their sticking, plus create and select actions |
 | Pattern editor | Name, note grid, R/L, normal/accent/ghost, note count, preview, save |
 | Practice | Speed trainer, gap click, saved sessions, start session |
-| Session player | L/R indicators, BPM, current and next block, time left, pause, skip, end |
+| Session player | Current and next notes, BPM, current and next block, time left, pause, skip, end |
 | Session result | Pattern, last BPM, Clean / Not yet / Skip |
 | Progress | Best clean BPM, weekly chart, log entries |
 | Settings | Sounds and volumes, count-in, gap-click cue, backup and restore |
@@ -161,9 +161,9 @@ Four main screens are always one tap apart. Layout, colour and type are left to 
 
 **Design needs**
 
-- Active hand and BPM readable from the practice pad, with the phone about 1 metre away
+- Current notes and BPM readable from the practice pad, with the phone about 1 metre away
 - Start/stop and tempo buttons easy to hit between exercises: at least 48 × 48 px
-- Active hand clear from position and letter, not colour alone
+- Hand clear from the letter, not colour alone
 - Portrait layout that respects the iPhone 15 safe areas
 - Short, plain English labels, such as “Start”, “Stop”, “Tap”, “Patterns”, “Practice” and “Progress”
 - Useful empty states, such as “No clean tempos yet. Finish a practice to add one.”

@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { flash } from './flash'
+import { shows } from './hand'
 import { test } from './test'
 
 const openPatterns = (page: Page) => page.getByRole('navigation').getByRole('button', { name: 'Patterns' }).click()
@@ -30,12 +30,13 @@ for (const count of [2, 16]) {
     await openPatterns(page)
     await expect(page.getByText('9 patterns · 1 custom')).toBeVisible()
     await page.getByRole('button', { name: /^My warmup/ }).click()
-    await expect(page.locator('.note')).toHaveCount(count)
-    await expect(page.locator('.note.accent')).toHaveText(['R'])
-    await expect(page.locator('.note.ghost')).toHaveText(['(R)'])
+    // Two notes repeat within a beat.
+    const marks = count === 2 ? 2 : 1
+    await expect(page.locator('.notes .hit')).toHaveCount(4)
+    await expect(page.locator('.notes .accent')).toHaveText(Array(marks).fill('R'))
+    await expect(page.locator('.notes .ghost')).toHaveText(Array(marks).fill('(R)'))
     await page.getByRole('button', { name: 'Start' }).click()
-    await flash(page, 'right')
-    await expect(page.locator('.note.current')).toHaveCount(1)
+    await shows(page, 'right')
   })
 }
 
@@ -72,8 +73,9 @@ test('built-ins can only be duplicated; copies can be edited and deleted', async
   await page.getByLabel('Name').fill('Doubles')
   await page.getByRole('button', { name: 'Save pattern' }).click()
   await page.getByRole('button', { name: /^Doubles/ }).click()
-  await expect(page.locator('.pattern')).toContainText('Doubles · Sextuplet')
-  await expect(page.locator('.note')).toHaveCount(12)
+  await expect(page.locator('.pattern')).toContainText('Doubles')
+  await expect(page.getByRole('combobox', { name: 'Subdivision' })).toHaveValue('Sextuplet')
+  await expect(page.locator('.hit')).toHaveCount(12)
 
   await openPatterns(page)
   await page.getByRole('button', { name: 'More for Doubles' }).click()

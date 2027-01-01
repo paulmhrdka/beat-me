@@ -4,8 +4,7 @@
   import type { Metronome } from '../metronome.svelte'
   import ConfirmSheet from '../ui/ConfirmSheet.svelte'
   import Icon from '../ui/Icon.svelte'
-  import NoteStrip from '../ui/NoteStrip.svelte'
-  import Pads from '../ui/Pads.svelte'
+  import Sticking from '../ui/Sticking.svelte'
   import { shortcut } from '../ui/keys'
   import { wide } from '../ui/wide'
 
@@ -56,11 +55,8 @@
           <p>Block {metronome.blockIndex + 1} of {session.blocks.length}</p>
         </header>
       {/if}
-      <Pads {metronome} pattern={block.pattern} />
-      <div class="strip">
-        <NoteStrip groups={block.pattern.groups} current={metronome.noteIndex} />
-        {block.pattern.name} · {block.subdivision}
-      </div>
+      <Sticking {metronome} pattern={block.pattern} />
+      <p class="playing">{block.pattern.name} · {block.subdivision}</p>
       <div class="numbers">
         <div>
           <strong>{metronome.bpm}</strong>
@@ -71,7 +67,7 @@
       <div class="progress"><div style:width="{100 - (metronome.secondsLeft / (block.minutes * 60)) * 100}%"></div></div>
       {#if !wide.current}
         <p class="next">
-          <span>Next</span><br />
+          <span>Next block</span><br />
           {next ? `${next.pattern.name} · ${next.subdivision} · ${tempoText(next)}` : 'Nothing, this is the last block'}
         </p>
       {/if}
@@ -103,13 +99,9 @@
     color: var(--text-2);
     font-size: 14px;
   }
-  .strip {
-    display: grid;
-    gap: 8px;
-    padding: 8px 12px 12px;
-    border-radius: 20px;
-    background: var(--sunken);
-    text-align: center;
+  .playing {
+    color: var(--text);
+    font-size: 16px;
   }
   .numbers {
     display: grid;
@@ -119,7 +111,7 @@
   strong {
     display: block;
     font-size: 52px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.05;
   }
   .numbers span {
@@ -166,9 +158,6 @@
     }
     .panel p {
       padding: 2px 12px 0;
-    }
-    .strip {
-      padding: 16px 16px 20px;
     }
     ol {
       display: grid;
