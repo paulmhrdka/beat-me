@@ -136,6 +136,15 @@ test.each([30, 120])('a new signature starts on the next beat with no gap at %i 
   expect(skipped).toBe(0)
 })
 
+test('skipped notes are reported, so sounded and skipped notes together have no gaps', () => {
+  const times: number[] = []
+  const add = (_: unknown, time: number) => (times.push(time), () => {})
+  const scheduler = new Scheduler([{ ...setup, bpm: 120 }], 0, add, add)
+  for (const now of [0, 0.1, 2.5, 2.6]) scheduler.pump(now)
+  expect(scheduler.skipped).toBeGreaterThan(0)
+  expect(new Set(gaps([...new Set(times)].map((time) => ({ time }))))).toEqual(new Set([0.125]))
+})
+
 test('a new signature during the count-in counts in again', () => {
   const three: Setup = { ...setup, countInBars: 1, beats: ['accent', 'normal', 'normal'] }
   const { clicks, hands } = run({

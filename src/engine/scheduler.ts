@@ -30,6 +30,8 @@ export class Scheduler {
     private queue: Setup[],
     startTime: number,
     private readonly book: Book,
+    /** Told about each note that came too late to sound. */
+    private readonly onSkip: (event: TimelineEvent, time: number, setup: Setup) => void = () => {},
   ) {
     this.next(startTime, true)
   }
@@ -107,8 +109,10 @@ export class Scheduler {
       }
     }
     for (const event of eventsAt(this.tick, this.setup)) {
-      if (time < now) this.skipped++
-      else this.booked.push({ time, cancel: this.book(event, time, this.setup) })
+      if (time < now) {
+        this.skipped++
+        this.onSkip(event, time, this.setup)
+      } else this.booked.push({ time, cancel: this.book(event, time, this.setup) })
     }
     this.tick++
   }

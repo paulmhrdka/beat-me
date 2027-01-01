@@ -106,13 +106,18 @@ test('a session asks once per pattern, after it ends', async ({ page }) => {
   await expect(page.locator('li')).toHaveCount(1)
 })
 
-for (const [name, bpm, frameMs] of [['at a tempo whose beats add up to just under 60 seconds', 88, 0], ['when the screen misses beats', 120, 400]] as const) {
+for (const [name, bpm, frameMs, freezeMs] of [
+  ['at a tempo whose beats add up to just under 60 seconds', 88, 0, 0],
+  ['when the screen misses beats', 120, 400, 0],
+  ['when the page freezes for longer than notes are booked ahead', 120, 0, 300],
+] as const) {
   test(`a one-minute block is asked about ${name}`, async ({ page }) => {
     test.setTimeout(60_000)
     await speedUp(page)
-    await page.addInitScript((ms) => {
-      if (ms) window.requestAnimationFrame = (callback) => window.setTimeout(() => callback(performance.now()), ms)
-    }, frameMs)
+    await page.addInitScript(([frameMs, freezeMs]) => {
+      if (frameMs) window.requestAnimationFrame = (callback) => window.setTimeout(() => callback(performance.now()), frameMs)
+      if (freezeMs) setInterval(() => { for (const end = performance.now() + freezeMs; performance.now() < end;); }, 3000)
+    }, [frameMs, freezeMs] as const)
     await page.goto('/')
     const block = {
       id: 'a', pattern: { id: 'p', name: 'First', subdivision: '1/16', groups: [[{ hand: 'R', level: 'accent' }, { hand: 'L', level: 'normal' }]] },

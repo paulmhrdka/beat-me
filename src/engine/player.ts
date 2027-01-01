@@ -105,7 +105,8 @@ export class Player {
         this.cues = this.cues.filter((other) => other !== cue)
         cancelSound?.()
       }
-    })
+      // Time went on while the page was blocked, so the screen and the practice time still follow these notes.
+    }, (event, time, setup) => this.cues.push({ event, time, setup }))
     const pump = () => scheduler.pump(context.currentTime)
     this.run = { context, clicks, hands, scheduler, timer: setInterval(pump, PUMP_MS) }
     this.setMix(this.mix)
