@@ -52,6 +52,8 @@ export class Metronome {
   preview = $state.raw<Pattern | null>(null)
   playing = $state(false)
   stopReason = $state<StopReason | null>(null)
+  /** The last practice ended before it was long enough to log. */
+  tooShort = $state(false)
   /** Null before the first beat. */
   beat = $state<number | null>(null)
   countingIn = $state(false)
@@ -119,6 +121,7 @@ export class Metronome {
     if (this.playing) return this.player.stop()
     this.playing = true
     this.stopReason = null
+    this.tooShort = false
     void this.player.start(() => this.setups())
     this.follow()
   }
@@ -330,7 +333,8 @@ export class Metronome {
       if (reason === 'finished') this.finishSession(true)
     } else {
       this.bar = 0
-      this.ask(null, true)
+      const practised = this.practised.size > 0
+      this.tooShort = !this.ask(null, true) && practised
     }
   }
 }

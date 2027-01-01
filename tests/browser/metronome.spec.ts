@@ -86,3 +86,13 @@ test('leaving the app stops playback', async ({ page }) => {
   })
   await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
 })
+
+test('a plain metronome does not ask for longer practice', async ({ page }) => {
+  await page.locator('.pattern').click()
+  await page.getByRole('dialog').getByRole('button', { name: /No pattern/ }).click()
+  await page.getByRole('button', { name: 'Start' }).click()
+  await expect(page.locator('.count')).toContainText('Beat')
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
+  await expect(page.getByRole('status')).toHaveCount(0)
+})

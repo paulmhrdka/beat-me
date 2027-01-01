@@ -163,6 +163,7 @@
   {#if metronome.stopReason === 'could not start' || metronome.stopReason === 'audio interrupted'}
     <p role="status">{metronome.stopReason === 'could not start' ? 'The sound could not start. Tap Start again.' : 'Stopped because the sound was interrupted.'}</p>
   {/if}
+  {#if metronome.tooShort}<p role="status">Practice for at least 1 minute to log it.</p>{/if}
 
   <button class="primary" onclick={() => metronome.toggle()}>
     <Icon name={metronome.playing ? 'stop' : 'play'} size={28} />
