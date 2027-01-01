@@ -1,0 +1,88 @@
+import { expect } from '@playwright/test'
+import { flash } from './flash'
+import { test } from './test'
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+})
+
+test('counts in, lights both hands, and stops', async ({ page }) => {
+  await page.getByRole('button', { name: 'Start' }).click()
+  await expect(page.getByText('Count-in, starts on right')).toBeVisible()
+  await flash(page, 'right')
+  await flash(page, 'left')
+  await expect(page.locator('.note.current')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await expect(page.locator('.pad.right, .pad.left, .note.current')).toHaveCount(0)
+})
+
+test('changes everything while playing, without stopping', async ({ page }) => {
+  await page.getByRole('button', { name: 'Start' }).click()
+  await flash(page, 'right')
+  await page.getByRole('button', { name: 'Add 5 BPM' }).click()
+  await expect(page.getByLabel('BPM', { exact: true })).toHaveValue('85')
+  await page.getByRole('combobox', { name: 'Subdivision' }).selectOption('1/32')
+  await expect(page.locator('.caption')).toContainText('Single paradiddle · 1/32')
+  await flash(page, 'left')
+  await page.getByRole('combobox', { name: 'Subdivision' }).selectOption('Sextuplet')
+  await page.getByRole('combobox', { name: 'Time signature' }).selectOption('7/8')
+  await expect(page.getByRole('combobox', { name: 'Subdivision' })).toHaveValue('1/16')
+  await expect(page.getByRole('button', { name: /^Beat \d/ })).toHaveCount(7)
+  await page.getByRole('button', { name: 'Beat 1: Accent' }).click()
+  await page.getByRole('button', { name: 'Beat 1: Normal' }).click()
+  await expect(page.getByRole('button', { name: 'Beat 1: Muted' })).toBeVisible()
+  await page.locator('.pattern').click()
+  await page.getByRole('dialog').getByRole('button', { name: /Five stroke roll/ }).click()
+  await expect(page.locator('.note')).toHaveCount(10)
+  await flash(page, 'left')
+  await page.locator('.pattern').click()
+  await page.getByRole('dialog').getByRole('button', { name: /No pattern/ }).click()
+  await expect(page.locator('.count')).toContainText('Beat')
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible()
+})
+
+test('typed tempo is limited to 30 to 260, and nonsense is ignored', async ({ page }) => {
+  const bpm = page.getByLabel('BPM', { exact: true })
+  for (const [typed, result] of [['999', '260'], ['5', '30'], ['abc', '30'], ['', '30'], ['120', '120']] as const) {
+    // Focusing selects the old number, so typing replaces it.
+    await bpm.focus()
+    await page.keyboard.press('Backspace')
+    await page.keyboard.type(typed)
+    await bpm.press('Enter')
+    await expect(bpm).toHaveValue(result)
+  }
+})
+
+test('settings return after reopening', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add 5 BPM' }).click()
+  await page.getByRole('combobox', { name: 'Time signature' }).selectOption('6/8')
+  await page.getByRole('button', { name: 'Beat 4: Normal' }).click()
+  await page.locator('.pattern').click()
+  await page.getByRole('dialog').getByRole('button', { name: /Double stroke/ }).click()
+  await page.getByRole('button', { name: 'Hand sounds' }).click()
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('combobox', { name: 'Click sound' }).selectOption('Tick')
+  await page.getByRole('button', { name: '2 bars' }).click()
+  await page.waitForTimeout(500)
+  await page.reload()
+  await expect(page.getByLabel('BPM', { exact: true })).toHaveValue('85')
+  await expect(page.getByRole('combobox', { name: 'Time signature' })).toHaveValue('6/8')
+  await expect(page.getByRole('button', { name: 'Beat 4: Muted' })).toBeVisible()
+  await expect(page.locator('.pattern')).toContainText('Double stroke')
+  await expect(page.getByRole('button', { name: 'Hand sounds' })).toHaveAttribute('aria-pressed', 'false')
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(page.getByRole('combobox', { name: 'Click sound' })).toHaveValue('Tick')
+  await expect(page.getByRole('button', { name: '2 bars' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('leaving the app stops playback', async ({ page }) => {
+  await page.getByRole('button', { name: 'Start' }).click()
+  await flash(page, 'right')
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
+})
